@@ -1,5 +1,22 @@
 -- 003: Duplicate-prevention constraints, Medical Documents, and Audit enhancements
 
+-- 0. Deduplicate any existing meal_logs / medicine_logs before creating unique indexes
+DELETE FROM public.meal_logs a
+USING public.meal_logs b
+WHERE a.id < b.id
+  AND a.patient_id = b.patient_id
+  AND a.meal_plan_id IS NOT NULL
+  AND a.meal_plan_id = b.meal_plan_id
+  AND (a.scheduled_for AT TIME ZONE 'UTC')::date = (b.scheduled_for AT TIME ZONE 'UTC')::date;
+
+DELETE FROM public.medicine_logs a
+USING public.medicine_logs b
+WHERE a.id < b.id
+  AND a.patient_id = b.patient_id
+  AND a.medicine_schedule_id IS NOT NULL
+  AND a.medicine_schedule_id = b.medicine_schedule_id
+  AND (a.scheduled_for AT TIME ZONE 'UTC')::date = (b.scheduled_for AT TIME ZONE 'UTC')::date;
+
 -- 1. Prevent duplicate meal completions per patient, meal_plan, and date
 CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_meal_log_per_day
   ON public.meal_logs (patient_id, meal_plan_id, ((scheduled_for AT TIME ZONE 'UTC')::date))

@@ -37,6 +37,7 @@ export default function MedicalDocumentsScreen() {
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
   const [reportDate, setReportDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [uploading, setUploading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadDocs = useCallback(async () => {
     if (!profile) return;
@@ -54,8 +55,9 @@ export default function MedicalDocumentsScreen() {
   }, [loadDocs]);
 
   const handleWebUpload = async () => {
-    if (!profile || !title.trim()) {
-      Alert.alert('Missing Title', 'Please enter a document title first.');
+    setErrorMsg(null);
+    if (!profile) {
+      setErrorMsg('Please sign in to upload documents.');
       return;
     }
     if (Platform.OS !== 'web') {
@@ -65,9 +67,15 @@ export default function MedicalDocumentsScreen() {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*,application/pdf';
+    input.style.display = 'none';
+    document.body.appendChild(input);
+
     input.onchange = async (e: any) => {
       const file = e.target?.files?.[0];
+      document.body.removeChild(input);
       if (!file) return;
+
+      const docTitle = title.trim() || file.name.replace(/\.[^/.]+$/, '');
       setUploading(true);
       const ext = file.name.split('.').pop() || 'pdf';
       const filePath = `${profile.id}/${Date.now()}.${ext}`;
@@ -77,20 +85,24 @@ export default function MedicalDocumentsScreen() {
         .upload(filePath, file, { contentType: file.type });
 
       if (uploadErr) {
-        Alert.alert('Upload Failed', uploadErr.message);
+        setErrorMsg(`Upload failed: ${uploadErr.message}`);
       } else {
-        await supabase.from('medical_documents').insert({
+        const { error: dbErr } = await supabase.from('medical_documents').insert({
           patient_id: profile.id,
           uploaded_by: profile.id,
-          title: title.trim(),
+          title: docTitle,
           category,
           report_date: reportDate,
           file_path: filePath,
           file_type: file.type || ext,
           file_size: file.size,
         });
-        setTitle('');
-        loadDocs();
+        if (dbErr) {
+          setErrorMsg(`Saved file but database insert failed: ${dbErr.message}`);
+        } else {
+          setTitle('');
+          await loadDocs();
+        }
       }
       setUploading(false);
     };
@@ -145,6 +157,9 @@ export default function MedicalDocumentsScreen() {
               </TouchableOpacity>
             ))}
           </ScrollView>
+          {errorMsg ? (
+            <Text style={{ color: COLORS.danger, fontSize: 14, marginBottom: 8 }}>{errorMsg}</Text>
+          ) : null}
           <Button title="Upload Image or PDF" onPress={handleWebUpload} loading={uploading} size="md" />
         </Card>
 

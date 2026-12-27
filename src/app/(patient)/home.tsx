@@ -107,6 +107,13 @@ export default function PatientHomeScreen() {
             style={{ flex: 1 }}
             onPress={() => router.push('/(patient)/health')}
           />
+          <Button
+            title="Reports & Rx"
+            size="md"
+            variant="outline"
+            style={{ flex: 1 }}
+            onPress={() => router.push('/(patient)/documents')}
+          />
         </View>
 
         {/* Latest Health Readings */}
