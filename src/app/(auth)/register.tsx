@@ -89,14 +89,14 @@ export default function RegisterScreen() {
                 label="Full Name"
                 value={displayName}
                 onChangeText={setDisplayName}
-                placeholder="e.g. Gayatri Srivastava"
+                placeholder="Enter your full name"
               />
 
               <Input
                 label="Username"
                 value={username}
                 onChangeText={setUsername}
-                placeholder="e.g. gayatri_s"
+                placeholder="e.g. john_doe"
                 autoCapitalize="none"
                 helperText="Unique handle used for family connections"
               />
