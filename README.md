@@ -1,5 +1,7 @@
 # SugarCare Mobile Application
 
+**Live Web Demo:** https://sugar-care-tau.vercel.app/
+
 A family-connected healthcare and daily-routine mobile application built with **React Native, Expo, Expo Router, TypeScript, and Supabase**.
 
 ## Architecture
