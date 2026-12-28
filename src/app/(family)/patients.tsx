@@ -36,7 +36,7 @@ export default function FamilyPatientsScreen() {
       .from('profiles')
       .select('*')
       .eq('role', 'patient')
-      .or(`sugarcare_id.ilike.${clean},username.ilike.${clean}`)
+      .or(`sugarcare_id.ilike.${clean},username.ilike.${clean},email.ilike.${clean}`)
       .maybeSingle();
     setSearching(false);
     setFoundPatient((data as Profile) ?? null);
@@ -71,7 +71,7 @@ export default function FamilyPatientsScreen() {
             label="Connect with a Patient"
             value={query}
             onChangeText={setQuery}
-            placeholder="Enter SugarCare ID (e.g. SC-XXXX-XXXX) or username"
+            placeholder="Enter SugarCare ID, username, or email"
             autoCapitalize="none"
           />
           <Button title="Search" onPress={handleSearch} loading={searching} size="md" />

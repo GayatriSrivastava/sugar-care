@@ -1,12 +1,14 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { COLORS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { Card, Button, Badge } from '../../components/UI';
 
 export default function PatientProfileScreen() {
   const { profile, signOut } = useAuth();
+  const router = useRouter();
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -20,6 +22,13 @@ export default function PatientProfileScreen() {
           <Text style={styles.meta}>SugarCare ID: {profile?.sugarcare_id}</Text>
           <Text style={styles.meta}>Email: {profile?.email}</Text>
         </Card>
+
+        {profile?.role === 'patient' && (
+          <View style={{ gap: 10, marginBottom: SPACING.lg }}>
+            <Button title="Medical Documents" variant="secondary" onPress={() => router.push('/(patient)/documents')} />
+            <Button title="Doctor Visit Summary (PDF)" variant="secondary" onPress={() => router.push('/(patient)/summary')} />
+          </View>
+        )}
 
         <Button title="Sign Out" variant="danger" onPress={signOut} />
       </ScrollView>

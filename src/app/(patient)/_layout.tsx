@@ -72,6 +72,8 @@ export default function PatientLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" size={size} color={color as string} />,
         }}
       />
+      <Tabs.Screen name="documents" options={{ href: null }} />
+      <Tabs.Screen name="summary" options={{ href: null }} />
     </Tabs>
   );
 }

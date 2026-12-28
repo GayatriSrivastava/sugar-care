@@ -45,6 +45,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!error && data) {
       setProfile(data as Profile);
     } else {
+      // Auto-create profile if user exists in auth.users but not yet in public.profiles
+      const { data: userData } = await supabase.auth.getUser();
+      const u = userData?.user;
+      if (u && u.id === userId) {
+        const meta = u.user_metadata || {};
+        const fallbackUsername =
+          (meta.username as string) ||
+          (u.email ? u.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : `user_${userId.slice(0, 6)}`);
+        const newProfile = {
+          id: u.id,
+          email: u.email ?? null,
+          username: `${fallbackUsername}_${Math.floor(100 + Math.random() * 900)}`,
+          sugarcare_id: generateSugarCareId(),
+          display_name: (meta.display_name as string) || fallbackUsername,
+          role: (meta.role as UserRole) === 'family' ? 'family' : 'patient',
+        };
+        const { data: inserted } = await supabase.from('profiles').insert(newProfile).select().maybeSingle();
+        if (inserted) {
+          setProfile(inserted as Profile);
+          return;
+        }
+      }
       setProfile(null);
     }
   }, []);
